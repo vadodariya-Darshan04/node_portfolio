@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
       </div>
       <p className="mx-auto mt-8 max-w-6xl text-center text-xs font-bold md:text-left">
-        &copy; {new Date().getFullYear()} {siteData.name}. Built with Next.js.
+        &copy; {new Date().getFullYear()} {siteData.name}.
       </p>
     </footer>
   )
