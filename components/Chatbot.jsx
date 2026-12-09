@@ -1,24 +1,9 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { MessageCircle, X, Send, Bot } from 'lucide-react'
 import { siteData } from '@/data/portfolio'
 
-const BotIcon = () => (
-  <svg className="w-3 h-3 text-copper mx-auto" fill="currentColor" viewBox="0 0 20 20">
-    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/>
-  </svg>
-)
-
-const SendIcon = () => (
-  <svg className="w-4 h-4 text-surface-950 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
-  </svg>
-)
-
-const suggestions = [
-  'What skills do you have?',
-  'Tell me about your projects',
-  'Are you available to hire?',
-]
+const suggestions = ['What skills do you have?', 'Tell me about your projects', 'Are you available to hire?']
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false)
@@ -43,7 +28,7 @@ export default function Chatbot() {
 
     setInput('')
     setShowSuggestions(false)
-    setMessages(prev => [...prev, { role: 'user', text: msg }])
+    setMessages((prev) => [...prev, { role: 'user', text: msg }])
     setLoading(true)
 
     try {
@@ -53,9 +38,9 @@ export default function Chatbot() {
         body: JSON.stringify({ message: msg }),
       })
       const data = await res.json()
-      setMessages(prev => [...prev, { role: 'bot', text: data.response || data.error || 'Something went wrong.' }])
+      setMessages((prev) => [...prev, { role: 'bot', text: data.response || data.error || 'Something went wrong.' }])
     } catch {
-      setMessages(prev => [...prev, { role: 'bot', text: 'Connection error. Please try again.' }])
+      setMessages((prev) => [...prev, { role: 'bot', text: 'Connection error. Please try again.' }])
     } finally {
       setLoading(false)
     }
@@ -70,118 +55,88 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* Toggle button */}
       <button
-        onClick={() => setIsOpen(o => !o)}
-        aria-label="Toggle chat"
-        className="fixed bottom-6 right-6 z-[200] w-14 h-14 bg-copper rounded-full shadow-2xl
-                   flex items-center justify-center hover:bg-copper-light transition-all duration-300
-                   hover:scale-110 active:scale-95"
+        onClick={() => setIsOpen((o) => !o)}
+        aria-label={isOpen ? 'Close chat' : 'Open chat'}
+        aria-expanded={isOpen}
+        className="fixed z-[150] flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-ink bg-coral text-ink shadow-[4px_4px_0_#111] transition-all hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
+        style={{ right: 'max(16px, env(safe-area-inset-right))', bottom: 'max(16px, env(safe-area-inset-bottom))' }}
       >
-        {isOpen ? (
-          <svg className="w-6 h-6 text-surface-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        ) : (
-          <svg className="w-6 h-6 text-surface-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-          </svg>
-        )}
+        {isOpen ? <X size={24} strokeWidth={2.6} /> : <MessageCircle size={24} strokeWidth={2.6} />}
       </button>
 
-      {/* Chat window */}
       <div
-        className={`fixed bottom-24 right-6 z-[199] w-80 md:w-96 bg-surface-800 border border-graphite/40
-                    rounded-2xl shadow-2xl flex flex-col overflow-hidden
-                    transition-all duration-300
-                    ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}
-        style={{ height: '480px', boxShadow: '0 24px 60px rgba(0,0,0,0.5),0 0 40px rgba(181,121,74,0.08)' }}
+        role="dialog"
+        aria-label="Chat with the portfolio assistant"
+        aria-hidden={!isOpen}
+        className={`fixed z-[149] flex flex-col overflow-hidden border-[3px] border-ink bg-white shadow-[8px_8px_0_#111] transition-all duration-300 ${
+          isOpen ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+        }`}
+        style={{
+          right: 'max(16px, env(safe-area-inset-right))',
+          bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 70px)',
+          width: 'min(24rem, calc(100vw - 32px))',
+          height: 'min(30rem, calc(100dvh - 140px))',
+        }}
       >
-
-        {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-graphite/40 bg-surface-900 shrink-0">
-          <div className="w-8 h-8 rounded-full bg-copper/20 border border-copper/40 flex items-center justify-center">
-            <BotIcon />
+        <div className="flex shrink-0 items-center gap-3 border-b-[3px] border-ink bg-sun px-4 py-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-ink text-sun"><Bot size={18} /></span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-sm font-black uppercase">Ask about {siteData.name.split(' ')[0]}</p>
+            <p className="text-[11px] font-bold">AI portfolio assistant</p>
           </div>
-          <div>
-            <p className="text-cream text-sm font-display font-semibold">Ask about {siteData.name}</p>
-            <p className="text-copper/60 text-xs">AI-powered portfolio assistant</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs text-emerald-400/80">Online</span>
-          </div>
+          <span className="ml-auto flex items-center gap-1.5 text-[11px] font-bold">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600" /> Online
+          </span>
         </div>
 
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
-
-          {/* Welcome */}
+        <div className="flex-1 space-y-3 overflow-y-auto bg-[#fffbe6] p-4">
           <div className="flex gap-2.5">
-            <div className="w-6 h-6 rounded-full bg-copper/20 flex items-center justify-center shrink-0 mt-0.5">
-              <BotIcon />
-            </div>
-            <div className="bg-surface-700 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%]">
-              <p className="text-sm text-sand-muted/90 leading-relaxed">
-                Hi! I&apos;m {siteData.name}&apos;s AI assistant. Ask me anything about his skills, projects, experience, or achievements! 👋
-              </p>
+            <div className="max-w-[85%] rounded-2xl rounded-tl-sm border-2 border-ink bg-white px-3.5 py-2.5 text-sm leading-relaxed">
+              Hi! I&apos;m {siteData.name.split(' ')[0]}&apos;s AI assistant. Ask me about his skills, projects, education or achievements.
             </div>
           </div>
 
-          {/* Suggestion pills */}
           {showSuggestions && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               {suggestions.map((s) => (
-                <button key={s} onClick={() => sendMessage(s)}
-                  className="text-xs text-copper/80 border border-copper/25 bg-copper/5 px-2.5 py-1 rounded-full hover:bg-copper/15 transition-colors">
+                <button
+                  key={s}
+                  onClick={() => sendMessage(s)}
+                  className="rounded-full border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold transition-colors hover:bg-sun"
+                >
                   {s}
                 </button>
               ))}
             </div>
           )}
 
-          {/* Conversation messages */}
           {messages.map((m, i) => (
-            <div key={i} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : ''}`}>
-              {m.role === 'bot' && (
-                <div className="w-6 h-6 rounded-full bg-copper/20 flex items-center justify-center shrink-0 mt-0.5">
-                  <BotIcon />
-                </div>
-              )}
-              <div className={`rounded-2xl px-3.5 py-2.5 max-w-[85%] text-sm leading-relaxed
-                ${m.role === 'user'
-                  ? 'bg-copper/20 border border-copper/30 rounded-tr-sm text-cream/90'
-                  : 'bg-surface-700 rounded-tl-sm text-sand-muted/90'}`}>
+            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
+              <div
+                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl border-2 border-ink px-3.5 py-2.5 text-sm leading-relaxed ${
+                  m.role === 'user' ? 'rounded-tr-sm bg-sun' : 'rounded-tl-sm bg-white'
+                }`}
+              >
                 {m.text}
               </div>
             </div>
           ))}
 
-          {/* Typing indicator */}
           {loading && (
-            <div className="flex gap-2.5">
-              <div className="w-6 h-6 rounded-full bg-copper/20 flex items-center justify-center shrink-0 mt-0.5">
-                <BotIcon />
-              </div>
-              <div className="bg-surface-700 rounded-2xl rounded-tl-sm px-4 py-3">
-                <div className="flex gap-1 items-center">
-                  {[0, 150, 300].map((delay) => (
-                    <span key={delay}
-                      className="w-1.5 h-1.5 rounded-full bg-copper/60 animate-bounce"
-                      style={{ animationDelay: `${delay}ms` }}
-                    />
-                  ))}
-                </div>
+            <div className="flex">
+              <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border-2 border-ink bg-white px-4 py-3">
+                {[0, 150, 300].map((delay) => (
+                  <span key={delay} className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink" style={{ animationDelay: `${delay}ms` }} />
+                ))}
               </div>
             </div>
           )}
-
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
-        <div className="px-3 py-3 border-t border-graphite/40 shrink-0">
-          <div className="flex gap-2 items-end">
+        <div className="shrink-0 border-t-[3px] border-ink bg-white p-3">
+          <div className="flex items-end gap-2">
             <textarea
               ref={inputRef}
               value={input}
@@ -189,19 +144,17 @@ export default function Chatbot() {
               onKeyDown={handleKey}
               placeholder="Ask anything about me..."
               rows={1}
-              className="flex-1 bg-surface-900 border border-graphite/50 rounded-xl px-3.5 py-2.5
-                         text-cream text-sm placeholder:text-sand-muted/30 resize-none
-                         focus:outline-none focus:border-copper/50 transition-all duration-200 leading-relaxed"
-              style={{ maxHeight: '80px' }}
+              aria-label="Your question"
+              className="flex-1 resize-none rounded-xl border-2 border-ink bg-white px-3.5 py-2.5 text-sm leading-relaxed placeholder:text-ink/40 focus:outline-none focus:shadow-[3px_3px_0_#111]"
+              style={{ maxHeight: '80px', fontSize: '16px' }}
             />
             <button
               onClick={() => sendMessage()}
               disabled={loading || !input.trim()}
-              className="w-9 h-9 bg-copper rounded-xl flex items-center justify-center
-                         hover:bg-copper-light transition-all duration-200 shrink-0 active:scale-95
-                         disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Send"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-ink text-sun transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <SendIcon />
+              <Send size={18} />
             </button>
           </div>
         </div>

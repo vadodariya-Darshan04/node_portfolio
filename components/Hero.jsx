@@ -1,158 +1,140 @@
 'use client'
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
 import { siteData } from '@/data/portfolio'
 
-export default function Hero() {
-  const counterRefs = useRef([])
+const popIn = (delay = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] },
+})
+
+// Stack shown inside the code card and in the marquee
+const STACK = ['Flutter', 'Django', 'Python', 'PostgreSQL', 'MySQL', 'AI/ML']
+
+function Counter({ to, label }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true })
+  const [n, setN] = useState(0)
 
   useEffect(() => {
-    const targets = [siteData.yearsExperience, siteData.projectsCompleted, siteData.achievementsCount]
-    targets.forEach((target, i) => {
-      const el = counterRefs.current[i]
-      if (!el) return
-      let start = 0
-      const duration = 2000
-      const step = (timestamp) => {
-        if (!start) start = timestamp
-        const progress = Math.min((timestamp - start) / duration, 1)
-        el.textContent = Math.round(progress * target)
-        if (progress < 1) requestAnimationFrame(step)
-      }
-      setTimeout(() => requestAnimationFrame(step), 1500)
-    })
-  }, [])
-
-  const scrollTo = (id) => {
-    const el = document.getElementById(id)
-    if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: 'smooth' })
-  }
+    if (!inView) return
+    let raf
+    let start
+    const step = (t) => {
+      if (!start) start = t
+      const p = Math.min((t - start) / 1600, 1)
+      setN(Math.round(p * to))
+      if (p < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [inView, to])
 
   return (
-    <section id="hero" className="relative min-h-screen flex flex-col justify-center px-6 md:px-12 overflow-hidden">
+    <div ref={ref}>
+      <p className="font-display text-4xl font-black leading-none md:text-5xl">{n}</p>
+      <p className="mt-2 text-[11px] font-bold uppercase tracking-wider">{label}</p>
+    </div>
+  )
+}
 
-      {/* Grid bg */}
-      <div className="absolute inset-0 pointer-events-none"
-        style={{ backgroundImage: 'linear-gradient(rgba(192,125,70,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(192,125,70,0.04) 1px,transparent 1px)', backgroundSize: '60px 60px' }}
-      />
+function CodeCard() {
+  const lineCls = 'animate-show opacity-0 whitespace-pre'
+  const d = (n) => ({ animationDelay: `${n}s` })
+  return (
+    <div className="relative px-3 py-8 sm:px-5">
+      {/* floating chips */}
+      <span className="absolute left-8 top-1 z-20 animate-floaty rounded-full border border-cyan-400/60 bg-[#0f1828]/90 px-4 py-2 font-code text-xs text-cyan-300 backdrop-blur sm:left-12 sm:text-[13px]">Flutter</span>
+      <span className="absolute right-0 top-20 z-20 animate-floaty rounded-full border border-violet-400/60 bg-[#0f1828]/90 px-4 py-2 font-code text-xs text-violet-300 backdrop-blur sm:text-[13px]" style={{ animationDelay: '-2s' }}>AI/ML</span>
+      <span className="absolute bottom-16 left-0 z-20 animate-floaty rounded-full border border-emerald-400/60 bg-[#0f1828]/90 px-4 py-2 font-code text-xs text-emerald-300 backdrop-blur sm:text-[13px]" style={{ animationDelay: '-3.5s' }}>Django</span>
+      <span className="absolute bottom-1 right-8 z-20 animate-floaty rounded-full border border-amber-400/60 bg-[#0f1828]/90 px-4 py-2 font-code text-xs text-amber-300 backdrop-blur sm:right-12 sm:text-[13px]" style={{ animationDelay: '-1s' }}>Python</span>
 
-      {/* Orbs */}
-      <div className="absolute top-1/4 right-1/4 w-80 h-80 rounded-full opacity-[0.07] animate-pulse-glow pointer-events-none"
-        style={{ background: 'radial-gradient(circle,#c07d46,transparent 70%)' }}
-      />
-      <div className="absolute bottom-1/3 left-1/5 w-48 h-48 rounded-full opacity-[0.05] animate-float-slow pointer-events-none"
-        style={{ background: 'radial-gradient(circle,#c9a87c,transparent 70%)' }}
-      />
-
-      {/* Label */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        className="absolute top-28 right-6 md:right-12 text-right"
-      >
-        <p className="text-xs text-copper/50 font-body tracking-widest uppercase">Based in {siteData.location}</p>
-        {siteData.availability && (
-          <p className="text-xs text-copper/70 mt-1 flex items-center justify-end gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-copper animate-pulse inline-block" />
-            {siteData.availabilityText}
-          </p>
-        )}
-      </motion.div>
-
-      {/* Main content */}
-      <div className="relative z-10 max-w-6xl mx-auto w-full pt-24">
-
-        {/* Eyebrow */}
-        <div className="overflow-hidden mb-3">
-          <motion.p
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="text-copper text-sm font-body tracking-[0.3em] uppercase"
-          >
-            Hello, I'm
-          </motion.p>
+      <div className="code-card relative overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-br from-[#22344d] via-[#172335] to-[#131c2b] shadow-[0_30px_60px_rgba(10,16,28,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <div className="flex items-center gap-2.5 px-6 pb-4 pt-6 sm:px-8">
+          <span className="h-4 w-4 rounded-full bg-[#ff5f57]" />
+          <span className="h-4 w-4 rounded-full bg-[#febc2e]" />
+          <span className="h-4 w-4 rounded-full bg-[#28c840]" />
+          <span className="ml-3 text-[13px] text-[#69758a]">developer.ts</span>
         </div>
 
-        {/* Name */}
-        <div className="overflow-hidden">
+        <div className="overflow-x-auto px-6 pb-8 pt-1 text-[12.5px] leading-[2.15] text-[#aab4c5] sm:px-8 sm:text-[14px]">
+          <div className={`${lineCls} tk-c`} style={d(0.3)}>{'// Full-Stack Developer'}</div>
+          <div className={lineCls} style={d(0.6)}><span className="tk-k">const</span> <span className="tk-fn">developer</span> <span className="tk-p">=</span> <span className="tk-b">{'{'}</span></div>
+          <div className={lineCls} style={d(0.9)}>{'  '}<span className="tk-key">name</span><span className="tk-p">:</span> <span className="tk-s">{`'${siteData.name}'`}</span><span className="tk-p">,</span></div>
+          <div className={lineCls} style={d(1.2)}>{'  '}<span className="tk-key">role</span><span className="tk-p">:</span> <span className="tk-s">'Full-Stack Developer'</span><span className="tk-p">,</span></div>
+          <div className={lineCls} style={d(1.5)}>{'  '}<span className="tk-key">stack</span><span className="tk-p">:</span> <span className="tk-b">[</span></div>
+          <div className={lineCls} style={d(1.8)}>{'    '}<span className="tk-s">'{STACK[0]}'</span><span className="tk-p">,</span> <span className="tk-s">'{STACK[1]}'</span><span className="tk-p">,</span> <span className="tk-s">'{STACK[2]}'</span><span className="tk-p">,</span></div>
+          <div className={lineCls} style={d(2.1)}>{'    '}<span className="tk-s">'{STACK[3]}'</span><span className="tk-p">,</span> <span className="tk-s">'{STACK[4]}'</span><span className="tk-p">,</span> <span className="tk-s">'{STACK[5]}'</span></div>
+          <div className={lineCls} style={d(2.4)}>{'  '}<span className="tk-b">]</span><span className="tk-p">,</span></div>
+          <div className={lineCls} style={d(2.7)}>{'  '}<span className="tk-key">available</span><span className="tk-p">:</span> <span className="tk-t">{String(!!siteData.availability)}</span></div>
+          <div className={lineCls} style={d(3)}><span className="tk-b">{'}'}</span><span className="tk-p">;</span></div>
+          <div className={lineCls} style={d(3.2)}>{' '}</div>
+          <div className={`${lineCls} tk-c`} style={d(3.4)}>{"// Let's build something great"}</div>
+          <div className={lineCls} style={d(3.7)}><span className="tk-fn">developer</span><span className="tk-p">.</span><span className="tk-b">build</span><span className="tk-p">();</span><span className="ml-1 inline-block h-4 w-2 animate-caret bg-[#fbbf24] align-[-3px]" /></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function Hero() {
+  const [first, ...rest] = siteData.name.split(' ')
+  const prizes = siteData.achievements.reduce((n, g) => n + g.items.length, 0)
+
+  return (
+    <section id="hero" className="relative overflow-hidden px-5 pb-16 pt-28 md:px-12 md:pb-24 md:pt-36">
+      <div className="pointer-events-none absolute -right-36 top-28 h-[520px] w-[520px] rounded-full bg-sun-soft" />
+
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        <div className="min-w-0">
+          <motion.span {...popIn(0)} className="label-pill">
+            Full-stack / Creative tech / {siteData.location}
+          </motion.span>
+
           <motion.h1
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-            className="font-display font-extrabold text-[clamp(2.4rem,7vw,5.5rem)] leading-[0.95] tracking-tighter text-cream"
+            {...popIn(0.1)}
+            className="mt-6 font-display font-black uppercase leading-[0.92] tracking-[-0.05em] text-[clamp(2.6rem,12vw,5.2rem)] lg:text-[clamp(3.4rem,6.1vw,5.4rem)]"
           >
-            {siteData.name}
+            {first}
+            <br />
+            <span className="outline-text">{rest.join(' ')}</span>
           </motion.h1>
-        </div>
 
-        {/* Tagline */}
-        <div className="overflow-hidden mt-2">
-          <motion.h2
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            className="font-display font-light text-[clamp(1.1rem,2.5vw,1.8rem)] text-sand-muted tracking-tight"
-          >
-            {siteData.tagline}
-          </motion.h2>
-        </div>
-
-        {/* Desc */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.8 }}
-          className="mt-8 max-w-xl"
-        >
-          <p className="text-sand-muted/80 text-base md:text-lg leading-relaxed font-body font-light">
+          <motion.p {...popIn(0.22)} className="mt-6 max-w-lg text-[15px] leading-relaxed md:text-lg">
             {siteData.heroDescription}
-          </p>
-        </motion.div>
+          </motion.p>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.8 }}
-          className="mt-10 flex flex-wrap gap-4"
-        >
-          <button
-            onClick={() => scrollTo('projects')}
-            className="px-7 py-3.5 bg-copper text-surface-950 font-display font-semibold text-sm rounded-full hover:bg-copper-light transition-all duration-300"
-          >
-            View Work
-          </button>
-          <button
-            onClick={() => scrollTo('contact')}
-            className="px-7 py-3.5 border border-copper/30 text-copper font-display font-medium text-sm rounded-full hover:border-copper/60 hover:bg-copper/5 transition-all duration-300"
-          >
-            Get in touch →
-          </button>
-        </motion.div>
+          <motion.div {...popIn(0.32)} className="mt-8 flex flex-wrap gap-4">
+            <a href="#projects" className="btn-brut flex-1 bg-ink text-sun sm:flex-none">See my work</a>
+            <a href="#contact" className="btn-brut flex-1 bg-white sm:flex-none">Hire me</a>
+          </motion.div>
 
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.8 }}
-          className="mt-16 flex flex-wrap gap-8 items-center"
-        >
-          {[
-            { label: 'Years', refIdx: 0 },
-            { label: 'Projects', refIdx: 1 },
-            { label: 'Achievements', refIdx: 2 },
-          ].map((stat, i) => (
-            <div key={stat.label} className="flex items-center gap-8">
-              {i > 0 && <div className="w-px h-10 bg-graphite/50" />}
-              <div>
-                <p ref={el => counterRefs.current[stat.refIdx] = el} className="font-display font-bold text-3xl text-cream">0</p>
-                <p className="text-sand-muted/60 text-xs mt-0.5 tracking-wide uppercase">{stat.label}</p>
-              </div>
-            </div>
+          <motion.div {...popIn(0.42)} className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-6">
+            <Counter to={siteData.projects.length} label="Projects" />
+            <span className="hidden h-12 w-[3px] bg-ink sm:block" />
+            <Counter to={prizes} label="Podium finishes" />
+            <span className="hidden h-12 w-[3px] bg-ink sm:block" />
+            <Counter to={siteData.yearsExperience} label="Years coding" />
+          </motion.div>
+        </div>
+
+        <motion.div {...popIn(0.3)} className="min-w-0">
+          <CodeCard />
+        </motion.div>
+      </div>
+
+      {/* Marquee */}
+      <div className="relative -mx-5 mt-16 overflow-hidden border-y-[3px] border-ink bg-ink py-4 md:-mx-12 md:mt-24" aria-hidden="true">
+        <div className="flex w-max animate-marquee whitespace-nowrap font-display text-2xl font-black uppercase text-sun md:text-3xl">
+          {[0, 1].map((k) => (
+            <span key={k} className="pr-10">
+              {['Flutter', 'Django', 'Next.js', 'Python', 'PostgreSQL', 'MySQL', 'AI / ML', 'Docker', 'Git'].map((s) => (
+                <span key={s}>{s} <span className="mx-3 text-coral">✶</span></span>
+              ))}
+            </span>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   )

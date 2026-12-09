@@ -1,0 +1,11 @@
+Copy every file in this folder into your node_portfolio project, keeping the same paths (replace when asked).
+
+DELETE (no longer used):  components/Cursor.jsx
+
+REPLACED:  tailwind.config.js, next.config.js, app/layout.jsx, app/page.jsx, app/globals.css,
+           components/Navbar.jsx, Hero.jsx, About.jsx, Skills.jsx, Projects.jsx, Achievements.jsx,
+           Experience.jsx, Contact.jsx, Footer.jsx, Chatbot.jsx
+NEW:       components/ui.jsx, Loader.jsx, PWARegister.jsx, app/manifest.js, public/sw.js,
+           public/icons/icon-192.png, icon-512.png, maskable-512.png, apple-touch-icon.png
+
+NOT CHANGED: data/portfolio.js, app/api/chat/route.js, package.json, .env.local
