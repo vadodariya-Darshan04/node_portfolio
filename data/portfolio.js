@@ -18,7 +18,7 @@ export const siteData = {
 
   // ── About ──────────────────────────────────
   about: {
-    heading: "App Developer & IT Student",
+    heading: "App   Developer & IT  Student",
     bio1: "I'm an enthusiastic MSc-IT student at GLS University, Ahmedabad, with a solid foundation in mobile application development, web technologies, and database systems. I enjoy picking apart hard problems and engineering solutions that are both technically sound and visually polished.",
     bio2: "Beyond apps, I'm deeply drawn to Full Stack Development — creating end-to-end products where refined frontends meet powerful backends. I'm equally fascinated by Artificial Intelligence and the ways it can be woven into real products to make them smarter and more intuitive.",
     bullets: [
@@ -27,17 +27,17 @@ export const siteData = {
     specialties: [
       {
         icon: "📱",
-        title: "App Development",
+        title: "App      Development",
         desc: "Building cross-platform mobile apps with Flutter & Dart that are fast, pixel-perfect, and production-ready.",
       },
       {
         icon: "🌐",
-        title: "Full Stack Dev",
+        title: "Full  Stack  Dev",
         desc: "Passionate about shipping complete web products — from elegant, responsive UIs to robust APIs and thoughtfully designed databases.",
       },
       {
         icon: "🤖",
-        title: "Artificial Intelligence",
+        title: "Artificial    Intelligence",
         desc: "Fascinated by ML and intelligent systems — actively exploring how AI can be woven into real-world applications.",
       },
     ],

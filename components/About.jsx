@@ -44,7 +44,7 @@ export default function About() {
                       <Icon size={24} strokeWidth={2.4} />
                     </span>
                     <div className="min-w-0">
-                      <h3 className="font-display text-xl font-black uppercase leading-tight">{s.title}</h3>
+                      <h3 className="font-display text-xl font-black camelcase leading-tight">{s.title}</h3>
                       <p className="mt-2 text-sm leading-relaxed">{s.desc}</p>
                     </div>
                   </div>
